@@ -1,0 +1,22 @@
+aws_region   = "us-east-1"
+project_name = "ai-platform"
+environment  = "dev"
+
+vpc_cidr             = "10.0.0.0/16"
+private_subnet_cidrs = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
+public_subnet_cidrs  = ["10.0.101.0/24", "10.0.102.0/24", "10.0.103.0/24"]
+
+kubernetes_version = "1.29"
+
+cpu_node_instance_types = ["m5.xlarge"]
+cpu_node_desired        = 2
+cpu_node_min            = 1
+cpu_node_max            = 4
+
+gpu_node_instance_types = ["g4dn.xlarge", "g4dn.2xlarge"]
+gpu_node_desired        = 1
+gpu_node_min            = 0
+gpu_node_max            = 3
+gpu_node_capacity_type  = "SPOT"
+
+model_bucket_name = ""

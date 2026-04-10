@@ -1,0 +1,38 @@
+# Terraform
+terraform/.terraform/
+terraform/terraform.tfvars
+terraform/tfplan
+terraform/*.tfstate
+terraform/*.tfstate.backup
+terraform/.terraform.lock.hcl
+terraform-outputs.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# Model weights (too large for git — stored in S3)
+model/model_repo/
+model/*.onnx
+
+# Local test artifacts
+*.log
+locustfile.py
+locust_report/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Secrets (never commit these)
+*.pem
+*.key
+*_rsa
+.env
+secrets.yaml

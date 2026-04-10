@@ -1,0 +1,48 @@
+name: Update k8s image tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'New image tag (e.g. a1b2c3d4)'
+        required: true
+        type: string
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Get ECR URL
+        id: ecr
+        run: |
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          echo "url=${ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/ai-platform/triton-server" >> $GITHUB_OUTPUT
+
+      - name: Update image tag in manifests
+        env:
+          TAG: ${{ inputs.image_tag }}
+          ECR: ${{ steps.ecr.outputs.url }}
+        run: |
+          sed -i "s|image: ${ECR}:.*|image: ${ECR}:${TAG}|g" k8s/inference/02-deployment.yaml
+          sed -i "s|image: ${ECR}:.*|image: ${ECR}:${TAG}|g" k8s/inference/06-argo-rollout.yaml
+
+      - name: Commit and push
+        env:
+          TAG: ${{ inputs.image_tag }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s/inference/02-deployment.yaml k8s/inference/06-argo-rollout.yaml
+          git diff --staged --quiet || git commit -m "ci: deploy image tag ${TAG} [skip ci]" && git push
